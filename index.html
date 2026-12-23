@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TaxVault MY – YA 2026</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1d2430;--mut:#6b7380;--line:#e3e6eb;--acc:#1f6feb;--ok:#1a7f37;--warn:#b35900;--bad:#c62828}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#14213d;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px}
+header small{opacity:.75}
+nav{display:flex;gap:4px;margin-top:10px;overflow-x:auto}
+nav button{background:transparent;color:#cfd6e4;border:0;padding:8px 12px;border-radius:8px;font:inherit;cursor:pointer;white-space:nowrap}
+nav button.on{background:#fff;color:#14213d;font-weight:600}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+input,select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+input[type=checkbox]{width:auto;margin-right:6px}
+.chk{display:flex;align-items:center;color:var(--ink);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .l{font-size:12px;color:var(--mut)}
+.kpi .v{font-size:20px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.rel{border-top:1px solid var(--line);padding:12px 0}
+.rel:first-of-type{border-top:0}
+.rel .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.rel .name{font-weight:600}
+.rel .note{font-size:12px;color:var(--mut)}
+.rel .row{display:flex;gap:10px;align-items:center;margin-top:6px}
+.rel .row input{max-width:160px}
+.bar{height:6px;background:#eef0f3;border-radius:4px;overflow:hidden;flex:1}
+.bar i{display:block;height:100%;background:var(--acc)}
+.bar i.full{background:var(--ok)}
+.left{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{margin-left:16px;padding-left:10px;border-left:3px solid var(--line)}
+.grp{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:18px 0 4px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+td.n,th.n{text-align:right}
+.banner{background:#fff4e5;border:1px solid #f3c98b;color:#6b3d00;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:14px}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:9px 14px;font:inherit;cursor:pointer}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.hidden{display:none}
+.muted{color:var(--mut);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>TaxVault MY <small>· YA 2026 (file in 2027)</small> <small id="sync" style="float:right"></small></h1>
+  <nav>
+    <button data-tab="dash" class="on">Summary</button>
+    <button data-tab="income">Income</button>
+    <button data-tab="reliefs">Reliefs</button>
+    <button data-tab="docs">Documents</button>
+    <button data-tab="tips">Save more</button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+</header>
+
+<main>
+  <div class="banner" id="deadline"></div>
+
+  <!-- SUMMARY -->
+  <section id="tab-dash">
+    <div class="kpis" id="kpis"></div>
+    <div class="card" style="margin-top:14px">
+      <h2>How your tax is worked out</h2>
+      <table id="calc"></table>
+    </div>
+  </section>
+
+  <!-- INCOME -->
+  <section id="tab-income" class="hidden">
+    <div class="card">
+      <h2>Employment income (from payslips / EA form)</h2>
+      <div class="grid">
+        <div><label>Monthly gross salary (RM)</label><input type="number" data-k="inc.salary"></div>
+        <div><label>Months worked in 2026</label><input type="number" data-k="inc.months"></div>
+        <div><label>Bonus (RM, total)</label><input type="number" data-k="inc.bonus"></div>
+        <div><label>Taxable allowances / BIK (RM, total)</label><input type="number" data-k="inc.allow"></div>
+      </div>
+    </div>
+    <div class="card" id="otherInc">
+      <h2>Other income</h2>
+      <div class="grid">
+        <div data-if="freelance"><label>Freelance / business net income (RM)</label><input type="number" data-k="inc.freelance"></div>
+        <div data-if="rental"><label>Rental net income (RM)</label><input type="number" data-k="inc.rental"></div>
+        <div data-if="otherIncome"><label>Other income (RM)</label><input type="number" data-k="inc.other"></div>
+      </div>
+      <p class="muted" id="noOther">Turn on other income types in Settings.</p>
+    </div>
+    <div class="card">
+      <h2>Tax already paid / credits</h2>
+      <div class="grid">
+        <div><label>PCB / MTD deducted so far (RM, total)</label><input type="number" data-k="inc.pcb"></div>
+        <div><label>Zakat / fitrah paid (RM)</label><input type="number" data-k="inc.zakat"></div>
+      </div>
+      <p class="muted">Tip: on the 12th month, use your EA form totals – they are what LHDN sees.</p>
+      <p><button class="btn sec" id="fromSlips">Fill from saved payslips</button> <span class="muted" id="slipMsg"></span></p>
+    </div>
+  </section>
+
+  <!-- RELIEFS -->
+  <section id="tab-reliefs" class="hidden">
+    <div class="card"><div id="relList"></div></div>
+  </section>
+
+  <!-- DOCUMENTS -->
+  <section id="tab-docs" class="hidden">
+    <div class="card" id="docNeedDrive"><h2>Documents</h2><p class="muted">Connect Google Drive in <b>Settings</b> to save payslips, EA forms and receipts into your own Drive.</p></div>
+    <div class="card" id="docAdd">
+      <h2>Add a document</h2>
+      <div class="grid">
+        <div><label>File (photo or PDF)</label><input type="file" id="dFile" accept="image/*,application/pdf"></div>
+        <div><label>Type</label><select id="dType"><option>Receipt</option><option>Payslip</option><option>EA Form</option><option>Other</option></select></div>
+        <div data-dt="Receipt"><label>Relief</label><select id="dRelief"></select></div>
+        <div data-dt="Receipt Other"><label>Date</label><input type="date" id="dDate"></div>
+        <div data-dt="Receipt"><label>Amount (RM)</label><input type="number" id="dAmt" inputmode="decimal"></div>
+        <div data-dt="Payslip"><label>Month</label><input type="month" id="dMonth" min="2026-01" max="2026-12"></div>
+        <div data-dt="Payslip"><label>Gross pay (RM)</label><input type="number" id="dGross"></div>
+        <div data-dt="Payslip"><label>PCB (RM)</label><input type="number" id="dPcb"></div>
+        <div data-dt="Payslip"><label>EPF employee (RM)</label><input type="number" id="dEpf"></div>
+        <div data-dt="Payslip"><label>SOCSO + EIS (RM)</label><input type="number" id="dSocso"></div>
+        <div><label>Note</label><input id="dNote" placeholder="e.g. Shopee – laptop"></div>
+      </div>
+      <p><button class="btn" id="dSave">Save to Drive</button> <span class="muted" id="dMsg"></span></p>
+    </div>
+    <div class="card" id="docList">
+      <h2>Saved documents</h2>
+      <div class="grid" style="margin-bottom:8px">
+        <div><select id="fType"><option value="">All types</option><option>Receipt</option><option>Payslip</option><option>EA Form</option><option>Other</option></select></div>
+        <div><input id="fText" placeholder="Search…"></div>
+      </div>
+      <table id="docs"></table>
+      <p class="muted" id="drvLink"></p>
+    </div>
+  </section>
+
+  <!-- TIPS -->
+  <section id="tab-tips" class="hidden">
+    <div class="card">
+      <h2>Unused relief, ranked by tax you'd save</h2>
+      <p class="muted" id="margin"></p>
+      <table id="tips"></table>
+      <p class="muted">Only spend on things you'd need anyway – relief saves a % of the spending, it never pays for all of it. Not financial advice.</p>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="hidden">
+    <div class="card">
+      <h2>Your profile</h2>
+      <div class="grid">
+        <div><label>Marital status</label>
+          <select data-k="set.marital"><option value="single">Single</option><option value="married">Married</option><option value="divorced">Divorced / widowed</option></select></div>
+        <div data-if="married"><label class="chk"><input type="checkbox" data-k="set.spouseNoIncome">Spouse has no income / joint assessment</label></div>
+        <div data-if="married"><label class="chk"><input type="checkbox" data-k="set.spouseOKU">Spouse is disabled (OKU)</label></div>
+        <div><label class="chk"><input type="checkbox" data-k="set.oku">I am disabled (OKU)</label></div>
+        <div><label class="chk"><input type="checkbox" data-k="set.parents">I pay for parents' / grandparents' medical care</label></div>
+        <div><label class="chk"><input type="checkbox" data-k="set.firstHome">First home loan (S&amp;P signed 2025–2027)</label></div>
+        <div data-if="firstHome"><label>Home price</label>
+          <select data-k="set.homePrice"><option value="500">Up to RM500,000</option><option value="750">RM500,001 – RM750,000</option></select></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Children (number of each)</h2>
+      <div class="grid">
+        <div><label>Under 18</label><input type="number" data-k="set.kidU18"></div>
+        <div><label>18+ in A-level / matric / foundation</label><input type="number" data-k="set.kidPreU"></div>
+        <div><label>18+ diploma / degree</label><input type="number" data-k="set.kidHigher"></div>
+        <div><label>Disabled (OKU)</label><input type="number" data-k="set.kidOKU"></div>
+        <div><label>Disabled + in higher education</label><input type="number" data-k="set.kidOKUHigher"></div>
+        <div><label>Aged 12 and below (childcare)</label><input type="number" data-k="set.kidU12"></div>
+        <div><label>Aged 2 and below (breastfeeding)</label><input type="number" data-k="set.kidU2"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Income types</h2>
+      <div class="grid">
+        <label class="chk"><input type="checkbox" data-k="set.freelance">Freelance / business</label>
+        <label class="chk"><input type="checkbox" data-k="set.rental">Rental</label>
+        <label class="chk"><input type="checkbox" data-k="set.otherIncome">Other</label>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Google Drive</h2>
+      <p class="muted">Data and documents are saved in a <b>TaxVault</b> folder in your own Google Drive. The app can only see files it created. First time? See SETUP.md to get a Client ID.</p>
+      <div class="grid">
+        <div><label>Google OAuth Client ID</label><input id="cid" placeholder="xxxx.apps.googleusercontent.com"></div>
+      </div>
+      <p><button class="btn" id="conn">Connect Google Drive</button> <button class="btn sec hidden" id="disc">Disconnect</button> <span class="muted" id="connMsg"></span></p>
+    </div>
+    <div class="card">
+      <h2>Backup</h2>
+      <p class="muted">Also kept in this browser so it works offline.</p>
+      <button class="btn sec" id="exp">Export backup (.json)</button>
+      <label class="btn sec" style="display:inline-block">Import backup<input type="file" id="imp" accept=".json" class="hidden"></label>
+      <button class="btn sec" id="reset" style="color:var(--bad)">Reset all</button>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ============ YA 2026 RULES ============
+   Source: aanpartners.com & kiratax.my (checked Dec 2026), LHDN official schedule not yet published.
+   Rate bands: YA2025 schedule (Finance Act 2025 did not amend it). Update here if LHDN changes anything. */
+const BANDS=[[5000,0],[20000,.01],[35000,.03],[50000,.06],[70000,.11],[100000,.19],[400000,.25],[600000,.26],[2000000,.28],[Infinity,.30]];
+const REBATE_LIMIT=35000, REBATE=400;
+
+// type: auto = automatic (no spending needed); spend = claim what you spent
+// sub = sub-items sharing the parent cap
+const RELIEFS=[
+ {g:'Automatic',id:'self',name:'Individual',cap:9000,type:'auto'},
+ {g:'Automatic',id:'oku',name:'Disabled individual',cap:7000,type:'auto',show:s=>s.oku},
+ {g:'Automatic',id:'spouse',name:'Spouse with no income / alimony',cap:4000,type:'auto',show:s=>s.marital!=='single'&&s.spouseNoIncome},
+ {g:'Automatic',id:'spouseOku',name:'Disabled spouse',cap:6000,type:'auto',show:s=>s.marital==='married'&&s.spouseOKU},
+ {g:'Automatic',id:'kU18',name:'Child under 18',per:2000,n:'kidU18',type:'auto'},
+ {g:'Automatic',id:'kPreU',name:'Child 18+ pre-university',per:2000,n:'kidPreU',type:'auto'},
+ {g:'Automatic',id:'kHigh',name:'Child 18+ diploma / degree',per:8000,n:'kidHigher',type:'auto'},
+ {g:'Automatic',id:'kOku',name:'Disabled child',per:8000,n:'kidOKU',type:'auto'},
+ {g:'Automatic',id:'kOkuH',name:'Disabled child in higher education (extra)',per:8000,n:'kidOKUHigher',type:'auto'},
+ {g:'Automatic',id:'socso',name:'SOCSO + EIS contributions',cap:350,type:'spend',note:'From payslip (PERKESO + SIP).'},
+
+ {g:'Savings & insurance',id:'epfLife',name:'EPF + life insurance / takaful',cap:7000,sub:[
+   {id:'epf',name:'EPF (employee share)',cap:4000,note:'Usually maxed by salary deductions – check payslip.'},
+   {id:'life',name:'Life insurance / takaful (self, spouse, child)',cap:3000}]},
+ {g:'Savings & insurance',id:'prs',name:'PRS / deferred annuity',cap:3000,type:'spend'},
+ {g:'Savings & insurance',id:'eduMed',name:'Education & medical insurance (incl. child)',cap:4000,type:'spend'},
+ {g:'Savings & insurance',id:'sspn',name:'SSPN net savings',cap:8000,type:'spend',note:'Deposits minus withdrawals in 2026.'},
+ {g:'Savings & insurance',id:'home',name:'First home loan interest',capFn:s=>s.homePrice==='750'?5000:7000,type:'spend',show:s=>s.firstHome},
+
+ {g:'Lifestyle',id:'life_',name:'Lifestyle',cap:2500,type:'spend',note:'Books, PC, phone, tablet, internet bills, self-development courses.'},
+ {g:'Lifestyle',id:'sports',name:'Sports',cap:1000,type:'spend',note:'Equipment, facility rental, competition fees, gym, training.'},
+ {g:'Lifestyle',id:'tour',name:'Tourism & arts (YA 2026 only)',cap:1000,type:'spend',note:'Entrance fees to tourist attractions, cultural / arts programmes.'},
+ {g:'Lifestyle',id:'green',name:'EV charging / composting / food-waste grinder / home CCTV',cap:2500,type:'spend'},
+ {g:'Lifestyle',id:'edu',name:'Education fees (self)',cap:7000,sub:[
+   {id:'eduMain',name:'Recognised courses (law, accounting, technical, master, PhD…)',cap:7000},
+   {id:'upskill',name:'Upskilling / self-enhancement courses',cap:2000}]},
+
+ {g:'Medical',id:'med',name:'Medical (self, spouse, child)',cap:10000,sub:[
+   {id:'serious',name:'Serious disease / fertility treatment',cap:10000},
+   {id:'checkup',name:'Full medical check-up / mental health exam',cap:1000},
+   {id:'vacc',name:'Vaccination (MOH-registered)',cap:1000},
+   {id:'dental',name:'Dental examination & treatment',cap:1000},
+   {id:'ld',name:'Child learning disability diagnosis & intervention',cap:10000}],
+   note:'Sub-items share the RM10,000 cap.'},
+ {g:'Medical',id:'parents',name:"Parents' / grandparents' medical & carer",cap:8000,type:'spend',show:s=>s.parents},
+ {g:'Medical',id:'equip',name:'Supporting equipment for disabled (self/family)',cap:6000,type:'spend'},
+
+ {g:'Children',id:'childcare',name:'Registered childcare / kindergarten fees (age ≤12)',cap:3000,type:'spend',show:s=>+s.kidU12>0},
+ {g:'Children',id:'breast',name:'Breastfeeding equipment (child ≤2)',cap:1000,type:'spend',show:s=>+s.kidU2>0},
+];
+
+/* ============ STATE ============ */
+const KEY='taxvault-ya2026';
+const DEF={set:{marital:'single',homePrice:'500'},inc:{months:12},spent:{},docs:[]};
+let S=JSON.parse(localStorage.getItem(KEY)||'null')||structuredClone(DEF);
+S.docs??=[];
+let pushTimer;
+const save=()=>{S.savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(S));if(DRIVE.on){clearTimeout(pushTimer);setSync('Saving…');pushTimer=setTimeout(pushData,1500)}};
+const get=k=>k.split('.').reduce((o,p)=>o?.[p],S);
+const put=(k,v)=>{const p=k.split('.');let o=S;p.slice(0,-1).forEach(x=>o=o[x]??={});o[p.at(-1)]=v};
+const num=v=>+v||0;
+const rm=v=>'RM'+Math.round(v).toLocaleString('en-MY');
+
+/* ============ CALC ============ */
+function taxOn(ci){let t=0,lo=0;for(const[hi,r]of BANDS){if(ci>lo)t+=(Math.min(ci,hi)-lo)*r;lo=hi}return t}
+function capOf(r){const s=S.set;if(r.per)return r.per*num(s[r.n]);return r.capFn?r.capFn(s):r.cap}
+function visible(r){if(r.per)return num(S.set[r.n])>0;return r.show?r.show(S.set):true}
+function claimed(r){
+  if(r.type==='auto')return capOf(r);
+  if(r.sub){const t=r.sub.reduce((a,x)=>a+Math.min(num(S.spent[x.id]),x.cap),0);return Math.min(t,r.cap)}
+  return Math.min(num(S.spent[r.id]),capOf(r));
+}
+function compute(){
+  const i=S.inc,s=S.set;
+  const emp=num(i.salary)*num(i.months)+num(i.bonus)+num(i.allow);
+  const other=(s.freelance?num(i.freelance):0)+(s.rental?num(i.rental):0)+(s.otherIncome?num(i.other):0);
+  const total=emp+other;
+  const rel=RELIEFS.filter(visible).reduce((a,r)=>a+claimed(r),0);
+  const ci=Math.max(0,total-rel);
+  const tax=taxOn(ci);
+  const rebate=ci<=REBATE_LIMIT?Math.min(REBATE,tax):0;
+  const zakat=Math.min(num(i.zakat),tax-rebate);
+  const net=tax-rebate-zakat;
+  const due=net-num(i.pcb);
+  return {emp,other,total,rel,ci,tax,rebate,zakat,net,pcb:num(i.pcb),due};
+}
+// reliefs that only make sense when there is a real need (illness, disability, existing loan) – not suggested as "spend more"
+const NOTIP=new Set(['serious','ld','equip','home','parents','socso','epf']);
+function unused(){
+  const out=[];
+  for(const r of RELIEFS.filter(visible)){
+    if(r.type==='auto'||NOTIP.has(r.id))continue;
+    if(r.sub){const room=r.cap-claimed(r);if(room<=0)continue;
+      for(const x of r.sub){if(NOTIP.has(x.id))continue;const left=Math.min(x.cap-Math.min(num(S.spent[x.id]),x.cap),room);if(left>0)out.push({name:`${r.name} › ${x.name}`,left})}}
+    else{const left=capOf(r)-claimed(r);if(left>0)out.push({name:r.name,left})}
+  }
+  return out;
+}
+
+/* ============ RENDER ============ */
+function renderDash(){
+  const c=compute();
+  const refund=c.due<0;
+  document.getElementById('kpis').innerHTML=[
+    ['Total income',rm(c.total)],
+    ['Reliefs claimed',rm(c.rel)],
+    ['Chargeable income',rm(c.ci)],
+    ['Tax for 2026',rm(c.net)],
+    ['Already paid (PCB)',rm(c.pcb)],
+    [refund?'Expected refund':'Still to pay',`<span class="${refund?'ok':c.due>0?'bad':''}">${rm(Math.abs(c.due))}</span>`],
+  ].map(([l,v])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join('');
+  document.getElementById('calc').innerHTML=[
+    ['Employment income',c.emp],['Other income',c.other],['<b>Total income</b>',c.total],
+    ['Less: reliefs',-c.rel],['<b>Chargeable income</b>',c.ci],
+    ['Tax on chargeable income',c.tax],['Less: rebate (≤RM35k)',-c.rebate],['Less: zakat',-c.zakat],
+    ['<b>Tax payable</b>',c.net],['Less: PCB paid',-c.pcb],
+    [`<b>${c.due<0?'Refund':'Balance to pay'}</b>`,Math.abs(c.due)],
+  ].map(([l,v])=>`<tr><td>${l}</td><td class="n">${v<0?'('+rm(-v)+')':rm(v)}</td></tr>`).join('');
+}
+function relRow(id,name,cap,used,note,auto){
+  const pct=cap?Math.min(100,used/cap*100):0;
+  let rc='';
+  if(!auto&&id!=='epf'&&id!=='socso'){const r=receiptSum(id),sp=num(S.spent[id]);
+    if(sp>0||r>0)rc=r>=sp?`<div class="note ok">✔ Receipts saved: ${rm(r)}</div>`:`<div class="note bad">⚠ ${rm(sp-r)} has no receipt saved yet</div>`}
+  return `<div class="rel"><div class="top"><span class="name">${name}</span><span class="left">${auto?'<span class="ok">Automatic</span> · ':''}${rm(used)} / ${rm(cap)} · <b class="${cap-used>0?'warn':'ok'}">${rm(Math.max(0,cap-used))} left</b></span></div>
+   ${note?`<div class="note">${note}</div>`:''}${rc}
+   <div class="row">${auto?'':`<input type="number" inputmode="decimal" placeholder="Spent (RM)" data-spent="${id}" value="${S.spent[id]??''}">`}<div class="bar"><i class="${pct>=100?'full':''}" style="width:${pct}%"></i></div></div></div>`;
+}
+function renderReliefs(){
+  let h='',g='';
+  for(const r of RELIEFS.filter(visible)){
+    if(r.g!==g){g=r.g;h+=`<div class="grp">${g}</div>`}
+    if(r.sub){
+      h+=relRow(r.id,r.name,r.cap,claimed(r),r.note,true).replace('<span class="ok">Automatic</span> · ','').replace(/<div class="row">.*?<\/div><\/div>$/s,'<div class="row"><div class="bar"><i style="width:'+Math.min(100,claimed(r)/r.cap*100)+'%"></i></div></div></div>');
+      h+='<div class="sub">'+r.sub.map(x=>relRow(x.id,x.name,x.cap,Math.min(num(S.spent[x.id]),x.cap),x.note)).join('')+'</div>';
+    } else h+=relRow(r.id,r.name,capOf(r),claimed(r),(r.note||'')+(r.per?`${rm(r.per)} × ${S.set[r.n]} child(ren)`:''),r.type==='auto');
+  }
+  document.getElementById('relList').innerHTML=h;
+}
+function renderTips(){
+  const c=compute();
+  const list=unused().map(u=>{const save=c.net-Math.max(0,taxOn(Math.max(0,c.ci-u.left))-(c.ci-u.left<=REBATE_LIMIT?REBATE:0)-c.zakat);return{...u,save:Math.max(0,Math.min(save,c.net))}})
+    .sort((a,b)=>b.save/b.left-a.save/a.left||b.save-a.save);
+  const band=BANDS.find(([hi])=>c.ci<=hi);
+  document.getElementById('margin').textContent=`Your top tax rate is ${(band[1]*100).toFixed(0)}% – every RM100 of extra relief saves about RM${band[1]*100}.`;
+  document.getElementById('tips').innerHTML='<tr><th>Relief</th><th class="n">Room left</th><th class="n">Tax saved if used fully</th></tr>'+
+    (list.length?list.map(u=>`<tr><td>${u.name}</td><td class="n">${rm(u.left)}</td><td class="n ok">${rm(u.save)}</td></tr>`).join(''):'<tr><td colspan=3>All reliefs used. Nice.</td></tr>');
+}
+function applyIfs(){
+  const s=S.set,flags={married:s.marital==='married',firstHome:s.firstHome,freelance:s.freelance,rental:s.rental,otherIncome:s.otherIncome};
+  document.querySelectorAll('[data-if]').forEach(e=>e.classList.toggle('hidden',!flags[e.dataset.if]));
+  document.getElementById('noOther').classList.toggle('hidden',!!(s.freelance||s.rental||s.otherIncome));
+}
+function bindInputs(){
+  document.querySelectorAll('[data-k]').forEach(e=>{
+    const v=get(e.dataset.k);
+    if(e.type==='checkbox')e.checked=!!v;else e.value=v??'';
+  });
+}
+function renderAll(){applyIfs();renderDash();renderReliefs();renderTips();renderDocs()}
+
+/* ============ GOOGLE DRIVE ============ */
+const YEAR='2026', SCOPE='https://www.googleapis.com/auth/drive.file';
+const DRIVE={on:false,token:null,exp:0,tc:null,ids:JSON.parse(localStorage.getItem('tv-ids')||'{}')};
+const setSync=t=>document.getElementById('sync').textContent=t;
+const saveIds=()=>localStorage.setItem('tv-ids',JSON.stringify(DRIVE.ids));
+
+function loadGis(){return window.google?.accounts?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=res;s.onerror=()=>rej(new Error('Cannot load Google sign-in (offline?)'));document.head.appendChild(s)})}
+async function getToken(interactive){
+  if(DRIVE.token&&Date.now()<DRIVE.exp)return DRIVE.token;
+  await loadGis();
+  const cid=localStorage.getItem('tv-cid');
+  if(!DRIVE.tc)DRIVE.tc=google.accounts.oauth2.initTokenClient({client_id:cid,scope:SCOPE,callback:()=>{}});
+  return new Promise((res,rej)=>{
+    DRIVE.tc.callback=r=>{if(r.error)return rej(new Error(r.error));DRIVE.token=r.access_token;DRIVE.exp=Date.now()+(r.expires_in-60)*1000;res(DRIVE.token)};
+    DRIVE.tc.error_callback=e=>rej(new Error(e.type||'Sign-in cancelled'));
+    DRIVE.tc.requestAccessToken({prompt:interactive?'consent':''});
+  });
+}
+async function api(path,opt={}){
+  const t=await getToken();
+  const r=await fetch('https://www.googleapis.com/'+path,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+t}});
+  if(r.status===401){DRIVE.token=null;return api(path,opt)}
+  if(!r.ok)throw new Error(`Drive error ${r.status}: ${(await r.text()).slice(0,200)}`);
+  return r.status===204?null:r.json();
+}
+const esc=s=>s.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+async function folder(path){ // e.g. "TaxVault/2026/Receipts/Lifestyle"
+  if(DRIVE.ids[path])return DRIVE.ids[path];
+  const parts=path.split('/'),name=parts.pop();
+  const parent=parts.length?await folder(parts.join('/')):'root';
+  const q=`name='${esc(name)}' and '${parent}' in parents and mimeType='application/vnd.google-apps.folder' and trashed=false`;
+  const f=(await api('drive/v3/files?fields=files(id)&q='+encodeURIComponent(q))).files[0]
+       ||await api('drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,mimeType:'application/vnd.google-apps.folder',parents:[parent]})});
+  DRIVE.ids[path]=f.id;saveIds();return f.id;
+}
+async function upload(meta,blob,fileId){
+  const fd=new FormData();
+  fd.append('metadata',new Blob([JSON.stringify(meta)],{type:'application/json'}));
+  fd.append('file',blob);
+  return api(`upload/drive/v3/files${fileId?'/'+fileId:''}?uploadType=multipart&fields=id,name,webViewLink`,{method:fileId?'PATCH':'POST',body:fd});
+}
+async function pushData(){
+  try{
+    const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+    const id=DRIVE.ids.data;
+    const f=id?await upload({},blob,id):await upload({name:'data.json',parents:[await folder('TaxVault/'+YEAR)]},blob);
+    DRIVE.ids.data=f.id;saveIds();setSync('✔ Saved to Drive');
+  }catch(e){setSync('⚠ Not synced');console.error(e)}
+}
+async function pullData(){
+  if(!DRIVE.ids.data){
+    const q=`name='data.json' and '${await folder('TaxVault/'+YEAR)}' in parents and trashed=false`;
+    const f=(await api('drive/v3/files?fields=files(id)&q='+encodeURIComponent(q))).files[0];
+    if(f){DRIVE.ids.data=f.id;saveIds()}
+  }
+  if(!DRIVE.ids.data)return pushData();
+  const remote=await api(`drive/v3/files/${DRIVE.ids.data}?alt=media`);
+  if((remote.savedAt||0)>(S.savedAt||0)){S={...structuredClone(DEF),...remote};localStorage.setItem(KEY,JSON.stringify(S));bindInputs();renderAll();setSync('✔ Loaded from Drive')}
+  else if((remote.savedAt||0)<(S.savedAt||0))pushData();
+  else setSync('✔ In sync');
+}
+async function connect(interactive){
+  const m=document.getElementById('connMsg');
+  try{
+    m.textContent='Connecting…';
+    await getToken(interactive);
+    DRIVE.on=true;localStorage.setItem('tv-on','1');
+    await folder('TaxVault/'+YEAR);
+    await pullData();
+    m.innerHTML='<span class="ok">Connected</span>';
+  }catch(e){
+    DRIVE.on=false;m.innerHTML=`<span class="bad">${e.message}</span>`;
+    if(e.message.includes('404'))DRIVE.ids={},saveIds(); // folder deleted in Drive – recreate next time
+  }
+  refreshDriveUi();
+}
+function refreshDriveUi(){
+  document.getElementById('conn').classList.toggle('hidden',DRIVE.on);
+  document.getElementById('disc').classList.toggle('hidden',!DRIVE.on);
+  document.getElementById('docNeedDrive').classList.toggle('hidden',DRIVE.on);
+  document.getElementById('docAdd').classList.toggle('hidden',!DRIVE.on);
+  if(!DRIVE.on)setSync(localStorage.getItem('tv-cid')?'Drive not connected':'');
+  else if(DRIVE.ids['TaxVault'])document.getElementById('drvLink').innerHTML=`<a href="https://drive.google.com/drive/folders/${DRIVE.ids['TaxVault']}" target="_blank">Open TaxVault folder in Google Drive ↗</a>`;
+}
+
+/* ============ DOCUMENTS ============ */
+function reliefOptions(){
+  const o=[];
+  for(const r of RELIEFS){if(r.type==='auto')continue;
+    if(r.sub)r.sub.forEach(x=>{if(x.id!=='epf')o.push([x.id,`${r.name} › ${x.name}`,r.name])});
+    else if(r.id!=='socso')o.push([r.id,r.name,r.name])}
+  return o;
+}
+const RELOPT=reliefOptions();
+const relName=id=>RELOPT.find(o=>o[0]===id)?.[1]||id;
+const receiptSum=id=>S.docs.filter(d=>d.type==='Receipt'&&d.relief===id).reduce((a,d)=>a+num(d.amount),0);
+const safe=s=>s.replace(/[\\/:*?"<>|]+/g,'-').slice(0,60);
+
+function docType(){const t=document.getElementById('dType').value;document.querySelectorAll('[data-dt]').forEach(e=>e.classList.toggle('hidden',!e.dataset.dt.split(' ').includes(t)))}
+async function saveDoc(){
+  const $=id=>document.getElementById(id),msg=$('dMsg'),file=$('dFile').files[0],type=$('dType').value;
+  if(!file)return msg.textContent='Choose a file first.';
+  const d={type,note:$('dNote').value.trim(),added:new Date().toISOString().slice(0,10)};
+  let dir,label;
+  if(type==='Receipt'){
+    d.relief=$('dRelief').value;d.amount=num($('dAmt').value);d.date=$('dDate').value;
+    if(!d.amount||!d.date)return msg.textContent='Enter date and amount.';
+    if(!d.date.startsWith(YEAR))return msg.textContent=`Receipt date must be in ${YEAR}.`;
+    const grp=RELOPT.find(o=>o[0]===d.relief)[2];
+    dir=`Receipts/${safe(grp)}`;label=`${d.date}_RM${d.amount}`;
+  }else if(type==='Payslip'){
+    d.month=$('dMonth').value;if(!d.month)return msg.textContent='Choose the month.';
+    Object.assign(d,{gross:num($('dGross').value),pcb:num($('dPcb').value),epf:num($('dEpf').value),socso:num($('dSocso').value)});
+    dir='Payslips';label=`${d.month}_Payslip`;
+  }else{d.date=$('dDate').value;dir=type==='EA Form'?'EA Form':'Other';label=`${d.date||d.added}_${type.replace(' ','')}`}
+  const ext=(file.name.match(/\.[^.]+$/)||[''])[0];
+  const name=safe(`${label}${d.note?'_'+d.note:''}`)+ext;
+  try{
+    $('dSave').disabled=true;msg.textContent='Uploading…';
+    const f=await upload({name,parents:[await folder(`TaxVault/${YEAR}/${dir}`)],description:JSON.stringify(d)},file);
+    Object.assign(d,{id:f.id,name:f.name,link:f.webViewLink,folder:dir});
+    S.docs.unshift(d);
+    if(type==='Receipt')S.spent[d.relief]=num(S.spent[d.relief])+d.amount;
+    save();renderAll();
+    ['dFile','dAmt','dNote','dGross','dPcb','dEpf','dSocso'].forEach(i=>$(i).value='');
+    msg.innerHTML=`<span class="ok">Saved to ${dir}${type==='Receipt'?' and added to '+relName(d.relief):''}.</span>`;
+  }catch(e){msg.innerHTML=`<span class="bad">${e.message}</span>`}
+  $('dSave').disabled=false;
+}
+async function delDoc(id){
+  const d=S.docs.find(x=>x.id===id);
+  if(!confirm(`Move "${d.name}" to Google Drive trash?${d.type==='Receipt'?`\nRM${d.amount} will also be removed from ${relName(d.relief)}.`:''}`))return;
+  try{await api(`drive/v3/files/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})})}
+  catch(e){if(!e.message.includes('404'))return alert(e.message)}
+  S.docs=S.docs.filter(x=>x.id!==id);
+  if(d.type==='Receipt')S.spent[d.relief]=Math.max(0,num(S.spent[d.relief])-d.amount);
+  save();renderAll();
+}
+function renderDocs(){
+  const ft=document.getElementById('fType').value,tx=document.getElementById('fText').value.toLowerCase();
+  const list=S.docs.filter(d=>(!ft||d.type===ft)&&(!tx||JSON.stringify(d).toLowerCase().includes(tx)));
+  document.getElementById('docs').innerHTML='<tr><th>Date</th><th>Document</th><th class="n">RM</th><th></th></tr>'+(list.length?list.map(d=>
+    `<tr><td>${d.date||d.month||d.added}</td><td><a href="${d.link}" target="_blank">${d.name}</a><div class="note">${d.type}${d.relief?' · '+relName(d.relief):''}</div></td><td class="n">${d.amount??d.gross??''}</td><td class="n">${DRIVE.on?`<button class="btn sec" onclick="delDoc('${d.id}')">✕</button>`:''}</td></tr>`).join('')
+    :'<tr><td colspan=4 class="muted">No documents yet.</td></tr>');
+}
+function fromSlips(){
+  const p=S.docs.filter(d=>d.type==='Payslip'),m=document.getElementById('slipMsg');
+  if(!p.length)return m.textContent='No payslips saved yet.';
+  const sum=k=>p.reduce((a,d)=>a+num(d[k]),0);
+  const months=new Set(p.map(d=>d.month)).size;
+  if(!confirm(`Use ${p.length} payslip(s), ${months} month(s)?\nSalary ≈ ${rm(sum('gross')/months)}/month, PCB ${rm(sum('pcb'))}, EPF ${rm(sum('epf'))}, SOCSO+EIS ${rm(sum('socso'))}.\nThis replaces the salary, months, PCB, EPF and SOCSO figures.`))return;
+  Object.assign(S.inc,{salary:Math.round(sum('gross')/months),months,pcb:sum('pcb')});
+  S.spent.epf=sum('epf');S.spent.socso=sum('socso');
+  save();bindInputs();renderAll();m.textContent='Filled. Bonus is not included – add it separately if your payslip lists it as gross.';
+}
+
+document.getElementById('dRelief').innerHTML=RELOPT.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+document.getElementById('dType').onchange=docType;docType();
+document.getElementById('dSave').onclick=saveDoc;
+document.getElementById('fType').onchange=renderDocs;
+document.getElementById('fText').oninput=renderDocs;
+document.getElementById('fromSlips').onclick=fromSlips;
+document.getElementById('cid').value=localStorage.getItem('tv-cid')||'';
+document.getElementById('conn').onclick=()=>{
+  const c=document.getElementById('cid').value.trim();
+  if(!c.endsWith('.apps.googleusercontent.com'))return document.getElementById('connMsg').textContent='Paste a valid Client ID first (see SETUP.md).';
+  if(c!==localStorage.getItem('tv-cid'))DRIVE.tc=null;
+  localStorage.setItem('tv-cid',c);connect(true);
+};
+document.getElementById('disc').onclick=()=>{if(DRIVE.token&&window.google)google.accounts.oauth2.revoke(DRIVE.token,()=>{});DRIVE.on=false;DRIVE.token=null;localStorage.removeItem('tv-on');document.getElementById('connMsg').textContent='Disconnected. Your files stay in Drive.';refreshDriveUi();renderDocs()};
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.k){put(t.dataset.k,t.type==='checkbox'?t.checked:t.value);save();applyIfs();renderDash();renderTips();if(t.dataset.k.startsWith('set.'))renderReliefs()}
+  if(t.dataset.spent){S.spent[t.dataset.spent]=t.value;save();renderDash();renderTips();
+    // refresh bars without losing focus
+    const pos=t.selectionStart;const id=t.dataset.spent;renderReliefs();const n=document.querySelector(`[data-spent="${id}"]`);n.focus();try{n.setSelectionRange(pos,pos)}catch{}}
+});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='tab-'+b.dataset.tab));
+});
+document.getElementById('exp').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='taxvault-ya2026.json';a.click()};
+document.getElementById('imp').onchange=async e=>{S=JSON.parse(await e.target.files[0].text());save();bindInputs();renderAll()};
+document.getElementById('reset').onclick=()=>{if(confirm('Delete all data in this browser?')){S=structuredClone(DEF);save();bindInputs();renderAll()}};
+
+const days=Math.ceil((new Date(2026,11,31,23,59)-new Date())/864e5);
+document.getElementById('deadline').innerHTML=days>0
+  ?`⏰ <b>${days} day${days>1?'s':''} left</b> to spend on reliefs for YA 2026 (until 31 Dec 2026). Receipts must be dated in 2026.`
+  :'YA 2026 spending window closed. File by 30 Apr 2027 (Form BE).';
+
+bindInputs();renderAll();refreshDriveUi();
+// reconnect silently on return visits (may need a click if the browser blocks the popup)
+if(localStorage.getItem('tv-on')&&localStorage.getItem('tv-cid'))connect(false);
+</script>
+</body>
+</html>
