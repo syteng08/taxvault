@@ -267,7 +267,7 @@ const save=()=>{S.savedAt=Date.now();localStorage.setItem(KEY,JSON.stringify(S))
 const get=k=>k.split('.').reduce((o,p)=>o?.[p],S);
 const put=(k,v)=>{const p=k.split('.');let o=S;p.slice(0,-1).forEach(x=>o=o[x]??={});o[p.at(-1)]=v};
 const num=v=>+v||0;
-const rm=v=>'RM'+Math.round(v).toLocaleString('en-MY');
+const rm=v=>'RM'+(Math.round(v)||0).toLocaleString('en-MY');
 
 /* ============ CALC ============ */
 function taxOn(ci){let t=0,lo=0;for(const[hi,r]of BANDS){if(ci>lo)t+=(Math.min(ci,hi)-lo)*r;lo=hi}return t}
